@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#1E1E1F" />
+<title>FretQuest Fretboard</title>
+<meta name="description" content="FretQuest Fretboard by GPVS360: see every scale, mode, chord tone and CAGED position across the guitar neck, in any key and tuning." />
+<style>
+  :root {
+    --bg: #1E1E1F;
+    --text: #FFFFFF;
+    --muted: #C7C7C7;
+    --accent: #FFD400;
+    --on-accent: #1E1E1F;
+    --panel: #2A2A2C;
+    --wood: #2E2A26;
+    --note: #3A3A3C;
+    --line: #6E6E72;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 0 16px 48px;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 0; border-bottom: 1px solid var(--muted); margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  /* Placeholder slot: drop the original GPVS360 logo file in as /assets/gpvs360-logo.png */
+  .brand img { height: 36px; width: auto; }
+  .brand-text { font-weight: bold; letter-spacing: 0.5px; }
+  .brand-sub { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+
+  .controls {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    margin-bottom: 12px;
+  }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  select {
+    min-height: 44px; font: inherit; font-size: 16px;
+    color: var(--text); background: var(--panel);
+    border: 1px solid var(--muted); border-radius: 10px; padding: 8px 10px;
+  }
+  select:disabled { opacity: 0.5; }
+  .hint { font-size: 12px; color: var(--muted); min-height: 1em; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; align-items: center; }
+  .chips-label { font-size: 13px; color: var(--muted); width: 100%; }
+  .chip {
+    min-height: 44px; min-width: 44px; padding: 8px 14px;
+    font: inherit; font-size: 15px; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--text); border: 1px solid var(--muted);
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: bold; }
+  .chip[aria-pressed="true"]::before { content: "✓ "; }
+  .btn {
+    min-height: 44px; padding: 8px 18px; border-radius: 999px; border: none; cursor: pointer;
+    background: var(--accent); color: var(--on-accent); font: inherit; font-weight: bold;
+  }
+
+  .board {
+    background: var(--panel); border: 1px solid var(--muted); border-radius: 14px;
+    padding: 12px; margin-bottom: 16px; overflow: hidden;
+  }
+  .board svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+  .board.vertical svg { max-width: 440px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend svg { flex: none; }
+
+  .info { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--muted); border-radius: 14px; padding: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; }
+  .tones { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tone { border: 1px solid var(--muted); border-radius: 8px; padding: 4px 8px; text-align: center; min-width: 48px; }
+  .tone b { display: block; }
+  .tone small { color: var(--muted); }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--muted); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <!-- Original GPVS360 logo goes here unchanged: <img src="/assets/gpvs360-logo.png" alt="GPVS360" /> -->
+      <div>
+        <div class="brand-text">GPVS360 · FretQuest</div>
+        <div class="brand-sub">Fretboard visualizer</div>
+      </div>
+    </div>
+    <button class="btn" id="reset" type="button">Reset</button>
+  </header>
+
+  <main>
+    <h1>See the whole neck</h1>
+    <p class="lede">Pick a key and a scale. Add a chord to see which notes to aim for. Narrow it to one CAGED position when the full neck is too much.</p>
+
+    <div class="controls">
+      <label class="field">Key
+        <select id="key"></select>
+      </label>
+      <label class="field">Scale
+        <select id="scale"></select>
+      </label>
+      <label class="field">Labels
+        <select id="labels">
+          <option value="notes">Note names</option>
+          <option value="intervals">Intervals</option>
+          <option value="none">No labels (quiz yourself)</option>
+        </select>
+      </label>
+      <label class="field">Position
+        <select id="caged">
+          <option value="all">Whole neck</option>
+          <option value="E">E shape</option>
+          <option value="D">D shape</option>
+          <option value="C">C shape</option>
+          <option value="A">A shape</option>
+          <option value="G">G shape</option>
+        </select>
+        <span class="hint" id="cagedHint"></span>
+      </label>
+      <label class="field">Tuning
+        <select id="tuning"></select>
+      </label>
+      <label class="field">Frets
+        <select id="frets">
+          <option value="12">12</option>
+          <option value="15">15</option>
+          <option value="22">22</option>
+        </select>
+      </label>
+      <label class="field">Layout
+        <select id="orient">
+          <option value="auto">Auto (fits screen)</option>
+          <option value="h">Sideways</option>
+          <option value="v">Up and down</option>
+        </select>
+      </label>
+      <label class="field">Hand
+        <select id="hand">
+          <option value="right">Right-handed</option>
+          <option value="left">Left-handed</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="chips" role="group" aria-labelledby="chordsLabel">
+      <span class="chips-label" id="chordsLabel">Target a chord in this key (chord tones get a ring)</span>
+      <div id="diatonic" class="chips" style="margin:0"></div>
+    </div>
+
+    <div class="controls">
+      <label class="field">Chord root
+        <select id="chordRoot"></select>
+      </label>
+      <label class="field">Chord type
+        <select id="chordType"></select>
+      </label>
+      <label class="field">Show
+        <select id="focus">
+          <option value="target">Scale + chord tones</option>
+          <option value="chord">Chord tones only</option>
+        </select>
+      </label>
+      <label class="field">Intervals counted from
+        <select id="relTo">
+          <option value="key">Key root</option>
+          <option value="chord">Chord root</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><svg width="26" height="26"><rect x="3" y="3" width="20" height="20" rx="5" fill="#FFD400"/><text x="13" y="17.5" text-anchor="middle" font-size="11" font-weight="bold" fill="#1E1E1F" font-family="Verdana">R</text></svg>Square = root</span>
+      <span><svg width="26" height="26"><circle cx="13" cy="13" r="9" fill="#3A3A3C" stroke="#FFD400" stroke-width="3"/></svg>Ring = chord tone</span>
+      <span><svg width="26" height="26"><circle cx="13" cy="13" r="10" fill="#3A3A3C" stroke="#C7C7C7" stroke-width="1"/></svg>Circle = scale note</span>
+    </div>
+
+    <div class="board" id="board"></div>
+    <p class="sr-only" id="boardSummary" aria-live="polite"></p>
+
+    <div class="info">
+      <div class="card">
+        <h2 id="scaleTitle">Scale</h2>
+        <div class="tones" id="scaleTones"></div>
+      </div>
+      <div class="card">
+        <h2 id="chordTitle">Chord</h2>
+        <div class="tones" id="chordTones"></div>
+        <p id="chordTip"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>GPVS360 · FretQuest Fretboard. No timers, no ads, works with sound off.</footer>
+</div>
+
+<script>
+(() => {
+  // ---------- Music theory ----------
+  const LETTERS = ['C','D','E','F','G','A','B'];
+  const NAT = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+  const DEG = [0, 2, 4, 5, 7, 9, 11];
+
+  const pc = (name) => {
+    let v = NAT[name[0]];
+    for (const ch of name.slice(1)) v += ch === '#' ? 1 : ch === 'b' ? -1 : 0;
+    return ((v % 12) + 12) % 12;
+  };
+  const parseLabel = (label) => {
+    const acc = [...label].reduce((a, ch) => a + (ch === '#' ? 1 : ch === 'b' ? -1 : 0), 0);
+    const n = parseInt(label.replace(/[#b]/g, ''), 10);
+    return { n, semis: DEG[(n - 1) % 7] + acc };
+  };
+  // Spell the note a given interval above a root, with the correct letter name.
+  const spell = (root, label) => {
+    const { n, semis } = parseLabel(label);
+    const target = (pc(root) + semis) % 12;
+    const letter = LETTERS[(LETTERS.indexOf(root[0]) + n - 1) % 7];
+    let diff = ((target - NAT[letter]) % 12 + 12) % 12;
+    if (diff > 6) diff -= 12;
+    return letter + (diff > 0 ? '#'.repeat(diff) : 'b'.repeat(-diff));
+  };
+  // Note letters are uppercase, so any lowercase b is a flat sign.
+  const pretty = (s) => s.replace(/##/g, '𝄪').replace(/bb/g, '𝄫').replace(/#/g, '♯').replace(/b/g, '♭');
+
+  const KEYS = ['C','C#','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B'];
+
+  const SCALES = {
+    major:      { name: 'Major (Ionian)',      iv: ['1','2','3','4','5','6','7'] },
+    minor:      { name: 'Natural minor (Aeolian)', iv: ['1','2','b3','4','5','b6','b7'] },
+    majpent:    { name: 'Major pentatonic',    iv: ['1','2','3','5','6'] },
+    minpent:    { name: 'Minor pentatonic',    iv: ['1','b3','4','5','b7'] },
+    blues:      { name: 'Blues',               iv: ['1','b3','4','b5','5','b7'] },
+    dorian:     { name: 'Dorian',              iv: ['1','2','b3','4','5','6','b7'] },
+    phrygian:   { name: 'Phrygian',            iv: ['1','b2','b3','4','5','b6','b7'] },
+    lydian:     { name: 'Lydian',              iv: ['1','2','3','#4','5','6','7'] },
+    mixolydian: { name: 'Mixolydian',          iv: ['1','2','3','4','5','6','b7'] },
+    locrian:    { name: 'Locrian',             iv: ['1','b2','b3','4','b5','b6','b7'] },
+    harmmin:    { name: 'Harmonic minor',      iv: ['1','2','b3','4','5','b6','7'] },
+    melmin:     { name: 'Melodic minor',       iv: ['1','2','b3','4','5','6','7'] },
+  };
+
+  const CHORDS = {
+    none:  { name: 'None',              iv: [] },
+    maj:   { name: 'Major',             sym: '',     iv: ['1','3','5'] },
+    min:   { name: 'Minor',             sym: 'm',    iv: ['1','b3','5'] },
+    dim:   { name: 'Diminished',        sym: '°',    iv: ['1','b3','b5'] },
+    aug:   { name: 'Augmented',         sym: '+',    iv: ['1','3','#5'] },
+    dom7:  { name: 'Dominant 7',        sym: '7',    iv: ['1','3','5','b7'] },
+    maj7:  { name: 'Major 7',           sym: 'maj7', iv: ['1','3','5','7'] },
+    min7:  { name: 'Minor 7',           sym: 'm7',   iv: ['1','b3','5','b7'] },
+    m7b5:  { name: 'Half-diminished',   sym: 'm7♭5', iv: ['1','b3','b5','b7'] },
+    dim7:  { name: 'Diminished 7',      sym: '°7',   iv: ['1','b3','b5','bb7'] },
+    mmaj7: { name: 'Minor-major 7',     sym: 'm(maj7)', iv: ['1','b3','5','7'] },
+    augmaj7:{ name: 'Augmented major 7', sym: '+maj7', iv: ['1','3','#5','7'] },
+    sus2:  { name: 'Sus2',              sym: 'sus2', iv: ['1','2','5'] },
+    sus4:  { name: 'Sus4',              sym: 'sus4', iv: ['1','4','5'] },
+    power: { name: 'Power (5)',         sym: '5',    iv: ['1','5'] },
+  };
+
+  const TUNINGS = {
+    standard: { name: 'Standard (E A D G B E)', notes: ['E','A','D','G','B','E'], caged: true },
+    halfdown: { name: 'Half step down',          notes: ['Eb','Ab','Db','Gb','Bb','Eb'], caged: true },
+    dropd:    { name: 'Drop D (D A D G B E)',    notes: ['D','A','D','G','B','E'], caged: false },
+    dadgad:   { name: 'DADGAD',                  notes: ['D','A','D','G','A','D'], caged: false },
+    openg:    { name: 'Open G (D G D G B D)',    notes: ['D','G','D','G','B','D'], caged: false },
+    opend:    { name: 'Open D (D A D F# A D)',   notes: ['D','A','D','F#','A','D'], caged: false },
+    opene:    { name: 'Open E (E B E G# B E)',   notes: ['E','B','E','G#','B','E'], caged: false },
+  };
+
+  // CAGED windows, in frets relative to the root's fret on the low string.
+  const CAGED = { E: [-1, 3], D: [1, 5], C: [4, 8], A: [6, 10], G: [8, 12] };
+
+  const ROMAN = ['I','II','III','IV','V','VI','VII'];
+
+  // Name a chord built from scale semitones.
+  const qualityOf = (third, fifth, seventh) => {
+    const key = [third, fifth, seventh ?? '-'].join(',');
+    return ({
+      '4,7,-':'maj','3,7,-':'min','3,6,-':'dim','4,8,-':'aug',
+      '4,7,10':'dom7','4,7,11':'maj7','3,7,10':'min7','3,6,10':'m7b5','3,6,9':'dim7','3,7,11':'mmaj7','4,8,11':'augmaj7',
+    })[key] || null;
+  };
+
+  // ---------- State ----------
+  const DEFAULTS = {
+    key: 'C', scale: 'major', labels: 'notes', caged: 'all', tuning: 'standard',
+    frets: '15', orient: 'auto', hand: 'right', chordRoot: 'C', chordType: 'none',
+    focus: 'target', relTo: 'key', sevenths: false,
+  };
+  const STORE = 'fretquest-fretboard-v1';
+  let state = { ...DEFAULTS };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
+
+  const $ = (id) => document.getElementById(id);
+  const fill = (sel, entries) => { sel.innerHTML = entries.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
+
+  fill($('key'), KEYS.map(k => [k, pretty(k)]));
+  fill($('scale'), Object.entries(SCALES).map(([k, s]) => [k, s.name]));
+  fill($('tuning'), Object.entries(TUNINGS).map(([k, t]) => [k, t.name]));
+  fill($('chordType'), Object.entries(CHORDS).map(([k, c]) => [k, c.name]));
+
+  const ids = ['key','scale','labels','caged','tuning','frets','orient','hand','chordRoot','chordType','focus','relTo'];
+
+  // ---------- Diatonic chords ----------
+  function diatonic() {
+    const iv = SCALES[state.scale].iv;
+    if (iv.length !== 7) return [];
+    const semis = iv.map(l => parseLabel(l).semis);
+    return iv.map((_, d) => {
+      const at = (k) => semis[(d + k) % 7] + ((d + k) >= 7 ? 12 : 0);
+      const r = at(0);
+      const t = at(2) - r, f = at(4) - r, s = at(6) - r;
+      const type = qualityOf(t, f, state.sevenths ? s : null);
+      const root = spell(state.key, iv[d]);
+      const lower = t === 3;
+      let roman = lower ? ROMAN[d].toLowerCase() : ROMAN[d];
+      return { root, type, roman, label: `${roman} · ${pretty(root)}${type ? CHORDS[type].sym : ''}` };
+    }).filter(c => c.type);
+  }
+
+  // ---------- Rendering ----------
+  function render() {
+    const scale = SCALES[state.scale];
+    const tuning = TUNINGS[state.tuning];
+    const frets = parseInt(state.frets, 10);
+    const chord = CHORDS[state.chordType];
+    const hasChord = chord.iv.length > 0;
+
+    // Sync controls
+    const roots = new Set(KEYS);
+    roots.add(state.chordRoot);
+    fill($('chordRoot'), [...roots].map(k => [k, pretty(k)]));
+    ids.forEach(id => { $(id).value = state[id]; });
+    $('focus').disabled = !hasChord;
+    $('relTo').disabled = !hasChord;
+    $('caged').disabled = !tuning.caged;
+    $('cagedHint').textContent = tuning.caged ? '' : 'CAGED needs standard or half-step-down tuning';
+
+    // Diatonic chord chips
+    const chips = diatonic();
+    const box = $('diatonic');
+    if (!chips.length) {
+      box.innerHTML = `<span class="hint">Pentatonic and blues scales have no built-in chord set. Pick a chord root and type below.</span>`;
+    } else {
+      box.innerHTML = chips.map((c, i) => {
+        const on = hasChord && state.chordRoot === c.root && state.chordType === c.type;
+        return `<button type="button" class="chip" data-i="${i}" aria-pressed="${on}">${c.label}</button>`;
+      }).join('') +
+        `<button type="button" class="chip" id="sevToggle" aria-pressed="${state.sevenths}">7th chords</button>` +
+        `<button type="button" class="chip" id="noChord" aria-pressed="${!hasChord}">No chord</button>`;
+      box.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
+        const c = chips[+b.dataset.i];
+        const same = hasChord && state.chordRoot === c.root && state.chordType === c.type;
+        state.chordRoot = c.root; state.chordType = same ? 'none' : c.type;
+        update();
+      }));
+      $('sevToggle').addEventListener('click', () => {
+        state.sevenths = !state.sevenths;
+        // Re-map an active diatonic chord to its 7th / triad version
+        const idx = chips.findIndex(c => c.root === state.chordRoot && c.type === state.chordType);
+        if (idx >= 0) {
+          const next = diatonic()[idx];
+          if (next) state.chordType = next.type;
+        }
+        update();
+      });
+      $('noChord').addEventListener('click', () => { state.chordType = 'none'; update(); });
+    }
+
+    // Note maps (pitch class -> info)
+    const scaleMap = new Map();
+    scale.iv.forEach(l => scaleMap.set(pc(spell(state.key, l)), { label: l, name: spell(state.key, l) }));
+    const chordMap = new Map();
+    chord.iv.forEach(l => chordMap.set(pc(spell(state.chordRoot, l)), { label: l, name: spell(state.chordRoot, l) }));
+
+    const relInterval = (p, fromRoot) => {
+      const semis = ((p - pc(fromRoot)) % 12 + 12) % 12;
+      return ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'][semis];
+    };
+
+    // CAGED window (based on the root you are targeting)
+    const targetRoot = hasChord && state.focus === 'chord' ? state.chordRoot : state.key;
+    let inWindow = () => true;
+    if (state.caged !== 'all' && tuning.caged) {
+      const r = ((pc(targetRoot) - pc(tuning.notes[0])) % 12 + 12) % 12;
+      const [a, b] = CAGED[state.caged];
+      const wins = [];
+      for (let k = -2; k <= 2; k++) {
+        const lo = r + a + 12 * k, hi = r + b + 12 * k;
+        if (hi >= 0 && lo <= frets) wins.push([lo, hi]);
+      }
+      inWindow = (f) => wins.some(([lo, hi]) => f >= lo && f <= hi);
+    }
+
+    // Layout
+    const vertical = state.orient === 'v' || (state.orient === 'auto' && window.innerWidth < 760);
+    const left = state.hand === 'left';
+    const nStr = tuning.notes.length;
+    const span = vertical ? 58 : 60;       // distance per fret
+    const gap = vertical ? 56 : 42;        // distance per string
+    const openSpace = vertical ? 56 : 58;  // room for open-string notes
+    const pad = 28;
+    const len = openSpace + span * frets + 12;
+    const wid = gap * (nStr - 1);
+    const W = vertical ? wid + pad * 2 + 24 : len + pad * 2;
+    const H = vertical ? len + pad * 2 : wid + pad * 2 + 22;
+    const R = vertical ? 19 : 17;
+
+    // u = along the neck, v = across strings. Returns [x, y].
+    const P = (u, v) => {
+      if (vertical) {
+        const x = left ? (pad + 24 + wid - v) : (pad + 24 + v);
+        return [x, pad + u];
+      }
+      const x = left ? (W - pad - u) : (pad + u);
+      return [x, pad + v];
+    };
+    // String index 0 = lowest. Horizontal: high string on top. Vertical: low string on the left.
+    const vOf = (s) => vertical ? s * gap : (nStr - 1 - s) * gap;
+    const uFret = (f) => openSpace + span * f;                     // fret wire position
+    const uNote = (f) => f === 0 ? openSpace / 2 : openSpace + span * (f - 0.5);
+
+    let svg = '';
+    // Fretboard wood
+    {
+      const [x1, y1] = P(openSpace, -10), [x2, y2] = P(uFret(frets), wid + 10);
+      svg += `<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" fill="#2E2A26" rx="4"/>`;
+    }
+    // Inlays
+    const inlays = [3,5,7,9,15,17,19,21];
+    for (let f = 1; f <= frets; f++) {
+      const u = uNote(f);
+      if (inlays.includes(f)) { const [x, y] = P(u, wid / 2); svg += `<circle cx="${x}" cy="${y}" r="6" fill="#4A443E"/>`; }
+      if (f === 12) { [wid * 0.25, wid * 0.75].forEach(v => { const [x, y] = P(u, v); svg += `<circle cx="${x}" cy="${y}" r="6" fill="#4A443E"/>`; }); }
+    }
+    // Frets + nut
+    for (let f = 0; f <= frets; f++) {
+      const [x1, y1] = P(uFret(f), -10), [x2, y2] = P(uFret(f), wid + 10);
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${f === 0 ? '#C7C7C7' : '#6E6E72'}" stroke-width="${f === 0 ? 6 : 2}"/>`;
+    }
+    // Fret numbers
+    for (let f = 1; f <= frets; f++) {
+      const u = uNote(f);
+      const [x, y] = vertical ? P(u, left ? wid + 30 : -30) : P(u, wid + 30);
+      const strong = [3,5,7,9,12,15,17,19,21].includes(f);
+      svg += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" fill="${strong ? '#FFFFFF' : '#C7C7C7'}" font-weight="${strong ? 'bold' : 'normal'}">${f}</text>`;
+    }
+    // Strings
+    for (let s = 0; s < nStr; s++) {
+      const [x1, y1] = P(0, vOf(s)), [x2, y2] = P(uFret(frets) + 6, vOf(s));
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#C7C7C7" stroke-width="${1 + (nStr - 1 - s) * 0.35}"/>`;
+    }
+
+    // Notes
+    let shown = 0;
+    for (let s = 0; s < nStr; s++) {
+      const open = pc(tuning.notes[s]);
+      for (let f = 0; f <= frets; f++) {
+        if (!inWindow(f)) continue;
+        const p = (open + f) % 12;
+        const inScale = scaleMap.has(p);
+        const inChord = hasChord && chordMap.has(p);
+        let show = false, kind = 'scale', dim = false;
+        if (!hasChord) { show = inScale; kind = scaleMap.get(p)?.label === '1' ? 'root' : 'scale'; }
+        else if (state.focus === 'chord') { show = inChord; kind = chordMap.get(p)?.label === '1' ? 'root' : 'tone'; }
+        else {
+          show = inScale || inChord;
+          if (inChord) kind = chordMap.get(p).label === '1' ? 'root' : 'tone';
+          else { kind = 'scale'; dim = true; }
+        }
+        if (!show) continue;
+        shown++;
+
+        let text = '';
+        if (state.labels === 'notes') text = (inChord ? chordMap.get(p).name : scaleMap.get(p).name);
+        else if (state.labels === 'intervals') {
+          if (hasChord && state.relTo === 'chord') text = inChord ? chordMap.get(p).label : relInterval(p, state.chordRoot);
+          else text = inScale ? scaleMap.get(p).label : relInterval(p, state.key);
+        }
+        text = pretty(text);
+
+        const [x, y] = P(uNote(f), vOf(s));
+        const fs = text.length > 2 ? 10 : 12;
+        if (kind === 'root') {
+          svg += `<rect x="${x - R}" y="${y - R}" width="${R * 2}" height="${R * 2}" rx="6" fill="#FFD400"/>`;
+          svg += `<text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="#1E1E1F">${text || 'R'}</text>`;
+        } else if (kind === 'tone') {
+          svg += `<circle cx="${x}" cy="${y}" r="${R - 1.5}" fill="#3A3A3C" stroke="#FFD400" stroke-width="3.5"/>`;
+          svg += `<text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="#FFFFFF">${text}</text>`;
+        } else {
+          svg += `<circle cx="${x}" cy="${y}" r="${dim ? R - 4 : R}" fill="${dim ? '#2F2F31' : '#3A3A3C'}" stroke="#C7C7C7" stroke-width="1"/>`;
+          svg += `<text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${dim ? fs - 1 : fs}" fill="${dim ? '#C7C7C7' : '#FFFFFF'}">${text}</text>`;
+        }
+      }
+    }
+
+    // Tuning labels at the head of each string
+    for (let s = 0; s < nStr; s++) {
+      const [x, y] = vertical ? P(-14, vOf(s)) : P(-14, vOf(s));
+      svg += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="bold" fill="#C7C7C7">${pretty(tuning.notes[s])}</text>`;
+    }
+
+    const chordName = hasChord ? `${pretty(state.chordRoot)}${chord.sym}` : '';
+    const summary = `${pretty(state.key)} ${scale.name}${hasChord ? `, targeting ${chordName}` : ''}, ${state.caged === 'all' ? 'whole neck' : state.caged + ' shape'}, ${tuning.name}. ${shown} notes shown.`;
+    const board = $('board');
+    board.classList.toggle('vertical', vertical);
+    board.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${summary}" font-family="Verdana, Geneva, sans-serif">${svg}</svg>`;
+    $('boardSummary').textContent = summary;
+
+    // Info cards
+    $('scaleTitle').textContent = `${pretty(state.key)} ${scale.name}`;
+    $('scaleTones').innerHTML = scale.iv.map(l => `<div class="tone"><b>${pretty(spell(state.key, l))}</b><small>${pretty(l)}</small></div>`).join('');
+    if (hasChord) {
+      $('chordTitle').textContent = `${chordName} (${chord.name})`;
+      $('chordTones').innerHTML = chord.iv.map(l => `<div class="tone"><b>${pretty(spell(state.chordRoot, l))}</b><small>${pretty(l)}</small></div>`).join('');
+      const outside = chord.iv.filter(l => !scaleMap.has(pc(spell(state.chordRoot, l)))).map(l => pretty(spell(state.chordRoot, l)));
+      $('chordTip').textContent = outside.length
+        ? `Heads up: ${outside.join(', ')} ${outside.length > 1 ? 'are' : 'is'} outside this scale. Those notes still show with a ring.`
+        : `Tip: land on a ringed note when the ${chordName} chord is playing. Those notes always sound "right."`;
+    } else {
+      $('chordTitle').textContent = 'Chord';
+      $('chordTones').innerHTML = '';
+      $('chordTip').textContent = 'No chord picked. Tap a chord above to light up its notes.';
+    }
+  }
+
+  function update() { save(); render(); }
+
+  ids.forEach(id => $(id).addEventListener('change', (e) => {
+    state[id] = e.target.value;
+    if (id === 'key' || id === 'scale') {
+      // Keep a diatonic chord in sync when the key changes: clear it.
+      if (id === 'key') state.chordType = 'none';
+    }
+    update();
+  }));
+  $('reset').addEventListener('click', () => { state = { ...DEFAULTS }; update(); });
+
+  let lastVertical = null;
+  window.addEventListener('resize', () => {
+    const v = window.innerWidth < 760;
+    if (state.orient === 'auto' && v !== lastVertical) { lastVertical = v; render(); }
+  });
+  lastVertical = window.innerWidth < 760;
+
+  render();
+})();
+</script>
+</body>
+</html>
