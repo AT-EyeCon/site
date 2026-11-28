@@ -1,0 +1,11 @@
+Invest Research platform
+
+This product's AI research engine design, and its optional runtime engine, come from
+TradingAgents by Tauric Research (https://github.com/TauricResearch/TradingAgents),
+licensed under the Apache License, Version 2.0. Research paper: Xiao et al.,
+"TradingAgents: Multi-Agents LLM Financial Trading Framework", arXiv:2412.20138.
+
+No TradingAgents source code is copied into this directory. The optional engine is installed
+unmodified from the upstream repository (requirements-agents.txt). The data provenance pattern
+(every value carries its source) follows the approach of TradingAgents v1.0's data layer,
+re-implemented here in Python.

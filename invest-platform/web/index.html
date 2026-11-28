@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-font="verdana">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invest Research</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="top">
+    <p class="brand"><span aria-hidden="true">◆</span> Invest Research</p>
+    <div class="display" role="group" aria-label="Display settings">
+      <button type="button" id="text-smaller" aria-label="Make text smaller">A−</button>
+      <output id="text-size" aria-live="polite" aria-label="Text size">100%</output>
+      <button type="button" id="text-larger" aria-label="Make text larger">A+</button>
+      <label for="font-pick">Font</label>
+      <select id="font-pick">
+        <option value="verdana">Verdana</option>
+        <option value="system">System</option>
+        <option value="atkinson">Atkinson Hyperlegible (if installed)</option>
+      </select>
+      <label for="theme-pick">Theme</label>
+      <select id="theme-pick">
+        <option value="dark">High-contrast dark</option>
+        <option value="light">High-contrast light</option>
+      </select>
+    </div>
+  </header>
+  <nav aria-label="Main">
+    <ul class="nav">
+      <li><a href="#/dashboard">Dashboard</a></li>
+      <li><a href="#/research">Research</a></li>
+      <li><a href="#/portfolio">Portfolio</a></li>
+      <li><a href="#/backtest">Backtest</a></li>
+      <li><a href="#/paper">Paper trading</a></li>
+      <li><a href="#/journal">Journal</a></li>
+      <li><a href="#/reports">Reports</a></li>
+      <li><a href="#/macro">Macro</a></li>
+      <li><a href="#/settings">Settings</a></li>
+    </ul>
+  </nav>
+  <div id="banner" role="status"></div>
+  <main id="main" tabindex="-1"></main>
+  <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <footer>
+    <p>Research aid, not investment advice. Paper trading only: no orders reach a broker.
+      Built on the design of <a href="https://github.com/TauricResearch/TradingAgents">TradingAgents</a>
+      (Tauric Research, Apache-2.0).</p>
+  </footer>
+</body>
+</html>
